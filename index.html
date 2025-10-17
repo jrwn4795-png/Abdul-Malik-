@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قيث هيب — قلب ملكي</title>
+<link href="https://fonts.googleapis.com/css2?family=Diwan+Kufi&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1: linear-gradient(135deg,#84d2ff,#6a5aff);
+  --bg2: linear-gradient(135deg,#ffd6f0,#9b59b6);
+  --bg3: linear-gradient(135deg,#fff5fb,#e9d7ff);
+  --btn-gold: linear-gradient(135deg,#ffd700,#ffdd99);
+  --btn-silver: linear-gradient(135deg,#c0c0c0,#e6e6e6);
+}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Diwan Kufi',sans-serif;}
+body{display:flex;align-items:center;justify-content:center;transition:background 1s ease;}
+.stage{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;}
+.btn-3d{position:relative;padding:20px 50px;font-size:1.5rem;border:none;border-radius:40px;color:white;cursor:pointer;transition:0.3s;box-shadow:0 10px 30px rgba(0,0,0,0.3);}
+.btn-3d:hover{transform:translateY(-5px) scale(1.05);box-shadow:0 14px 40px rgba(0,0,0,0.4);}
+.fade{opacity:0;transition:opacity 0.8s;}
+.visible{opacity:1;}
+.final{display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.heart-container{position:relative;width:320px;height:320px;display:flex;align-items:center;justify-content:center;}
+.main-heart{width:300px;height:300px;background:red;clip-path:path("M150 270 C 150 270, 50 200, 150 100 C 250 200, 150 270, 150 270");display:flex;flex-direction:column;align-items:center;justify-content:center;animation:beat 1s infinite alternate;}
+@keyframes beat{0%{transform:scale(1);}100%{transform:scale(1.08);}}
+.main-heart span{color:#7fffd4;font-size:1.2rem;font-weight:bold;text-align:center;line-height:1.5;}
+.hearts{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.heart{position:absolute;width:20px;height:20px;transform:rotate(45deg);border-radius:5px;opacity:0;}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<div class="hearts" id="hearts"></div>
+<script>
+const pages=[
+  {bg:'var(--bg1)',btn:'اضغط هنا',btnColor:'var(--btn-gold)'},
+  {bg:'var(--bg2)',btn:'اضغط هنا مرةً ثانية',btnColor:'var(--btn-silver)'},
+  {bg:'var(--bg3)',btn:'اضغط هنا آخر مرة',btnColor:'var(--btn-gold)'}
+];
+let step=0;
+const stage=document.getElementById('stage');
+const heartsContainer=document.getElementById('hearts');
+
+function createButton(text,color){
+  const btn=document.createElement('button');
+  btn.className='btn-3d fade';
+  btn.style.background=color;
+  btn.textContent=text;
+  setTimeout(()=>btn.classList.add('visible'),50);
+  btn.onclick=()=>{step++;render();}
+  return btn;
+}
+
+function render(){
+  heartsContainer.innerHTML='';
+  stage.innerHTML='';
+  if(step<pages.length){
+    document.body.style.background=pages[step].bg;
+    const btn=createButton(pages[step].btn,pages[step].btnColor);
+    stage.appendChild(btn);
+  }else{
+    document.body.style.background='var(--bg3)';
+    const finalWrap=document.createElement('div');
+    finalWrap.className='final fade visible';
+    const heartDiv=document.createElement('div');
+    heartDiv.className='heart-container';
+    const mainHeart=document.createElement('div');
+    mainHeart.className='main-heart';
+    const line1=document.createElement('span');
+    line1.textContent='أحبك في ﷲ';
+    const line2=document.createElement('span');
+    line2.textContent='يا خوي عبد الملك 💖';
+    mainHeart.appendChild(line1);
+    mainHeart.appendChild(line2);
+    heartDiv.appendChild(mainHeart);
+    finalWrap.appendChild(heartDiv);
+    stage.appendChild(finalWrap);
+    startHearts();
+    playNasheed();
+  }
+}
+
+/* قلوب متحركة دائمًا */
+function startHearts(){
+  setInterval(()=>{
+    const heart=document.createElement('div');
+    heart.className='heart';
+    const size=10+Math.random()*20;
+    heart.style.width=size+'px';
+    heart.style.height=size+'px';
+    heart.style.left=Math.random()*window.innerWidth+'px';
+    heart.style.background=['#ff6b9f','#ffc6e6','#ffd57a','#9b59b6','#6ad1ff','#ff7fb3','#ffd1ea'][Math.floor(Math.random()*7)];
+    heartsContainer.appendChild(heart);
+    let top=window.innerHeight;
+    const rise=setInterval(()=>{
+      top-=1+Math.random()*3;
+      heart.style.top=top+'px';
+      heart.style.opacity=top/window.innerHeight;
+      if(top< -50){clearInterval(rise);heartsContainer.removeChild(heart);}
+    },16);
+  },300);
+}
+
+/* موسيقى إسلامية خفيفة */
+function playNasheed(){
+  const audio=new Audio();
+  audio.src='https://archive.org/download/nasheed_sample/nasheed_sample.mp3';
+  audio.loop=true;
+  audio.volume=0.25;
+  audio.play();
+}
+
+render();
+</script>
+</body>
+  </html>
